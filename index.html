@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>User Explorer Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="header">
+  <h1>User Explorer Pro</h1>
+  <p>Advanced public API data exploration tool</p>
+</header>
+
+<main class="container">
+
+  <div class="controls">
+    <input id="searchInput" placeholder="Search name, email, company..." />
+
+    <select id="cityFilter">
+      <option value="">All Cities</option>
+    </select>
+
+    <select id="companyFilter">
+      <option value="">All Companies</option>
+    </select>
+  </div>
+
+  <div id="statusMessage"></div>
+
+  <section id="userList"></section>
+
+  <div class="pagination">
+    <button id="prevBtn">Prev</button>
+    <span id="pageInfo"></span>
+    <button id="nextBtn">Next</button>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <p>Day 8 • High-Level Public API Project</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
