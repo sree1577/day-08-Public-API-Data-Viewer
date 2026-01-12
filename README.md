@@ -26,20 +26,6 @@ The project focuses on real-world UI/UX, data handling, and scalable frontend ar
 JSONPlaceholder Users API  
 https://jsonplaceholder.typicode.com/users
 
-## Project Structure
-
-user-explorer-pro/
-│
-├── index.html
-├── css/
-│   └── style.css
-├── js/
-│   ├── api.js
-│   ├── filters.js
-│   ├── ui.js
-│   └── app.js
-└── README.md
-
 ## How to Run the Project
 
 Method 1: Using Live Server (Recommended)
