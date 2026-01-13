@@ -1,79 +1,94 @@
-const searchInput = document.getElementById("searchInput");
-const cityFilter = document.getElementById("cityFilter");
-const companyFilter = document.getElementById("companyFilter");
+import { fetchUsers } from "./api.js";
+import { applyFilters, getUniqueCities, getUniqueNations } from "./filters.js";
+import { renderUsers, openModal, closeModal } from "./ui.js";
 
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
-const pageInfo = document.getElementById("pageInfo");
+const USERS_PER_PAGE = 6;
 
 let users = [];
-let currentPage = 1;
-const perPage = 6;
+let filtered = [];
+let page = 1;
 
-let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 
-function applyFilters() {
-  const query = searchInput.value.toLowerCase();
+const container = document.getElementById("userContainer");
+const searchInput = document.getElementById("searchInput");
+const cityFilter = document.getElementById("cityFilter");
+const companyFilter = document.getElementById("companyFilter"); // now nationality
+const pageInfo = document.getElementById("pageInfo");
+const errorBox = document.getElementById("errorBox");
 
-  let filtered = users.filter(u =>
-    (u.name + u.email + u.company.name).toLowerCase().includes(query)
+async function init() {
+  try {
+    users = await fetchUsers(page, 30);
+    filtered = users;
+    populateFilters();
+    updateUI();
+  } catch {
+    errorBox.classList.remove("hidden");
+  }
+}
+
+function populateFilters() {
+  cityFilter.innerHTML = `<option value="">All Cities</option>`;
+  getUniqueCities(users).forEach(city =>
+    cityFilter.innerHTML += `<option>${city}</option>`
   );
 
-  if (cityFilter.value)
-    filtered = filtered.filter(u => u.address.city === cityFilter.value);
-
-  if (companyFilter.value)
-    filtered = filtered.filter(u => u.company.name === companyFilter.value);
-
-  return filtered;
+  companyFilter.innerHTML = `<option value="">All Nationalities</option>`;
+  getUniqueNations(users).forEach(nat =>
+    companyFilter.innerHTML += `<option>${nat}</option>`
+  );
 }
 
-function updateView() {
-  const filtered = applyFilters();
-  const totalPages = Math.ceil(filtered.length / perPage);
+function updateUI() {
+  const start = (page - 1) * USERS_PER_PAGE;
+  const pageUsers = filtered.slice(start, start + USERS_PER_PAGE);
 
-  const start = (currentPage - 1) * perPage;
-  const paginated = filtered.slice(start, start + perPage);
-
-  renderUsers(paginated, favorites);
-  pageInfo.textContent = `Page ${currentPage} of ${totalPages || 1}`;
+  renderUsers(pageUsers, favorites, container, openModal, toggleFavorite);
+  pageInfo.textContent = `Page ${page}`;
 }
 
-document.addEventListener("click", e => {
-  if (e.target.classList.contains("favorite")) {
-    const id = Number(e.target.dataset.id);
-    favorites = favorites.includes(id)
-      ? favorites.filter(f => f !== id)
-      : [...favorites, id];
-
-    localStorage.setItem("favorites", JSON.stringify(favorites));
-    updateView();
-  }
-});
-
-searchInput.addEventListener("input", () => {
-  currentPage = 1;
-  updateView();
-});
-cityFilter.addEventListener("change", updateView);
-companyFilter.addEventListener("change", updateView);
-
-prevBtn.addEventListener("click", () => {
-  if (currentPage > 1) currentPage--;
-  updateView();
-});
-
-nextBtn.addEventListener("click", () => {
-  currentPage++;
-  updateView();
-});
-
-async function startApp() {
-  statusMessage.textContent = "Loading users...";
-  users = await fetchUsers();
-  statusMessage.textContent = "";
-  populateFilters(users);
-  updateView();
+function toggleFavorite(id) {
+  const idx = favorites.indexOf(id);
+  idx > -1 ? favorites.splice(idx, 1) : favorites.push(id);
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+  updateUI();
 }
 
-startApp();
+function applyAllFilters() {
+  filtered = applyFilters(
+    users,
+    searchInput.value,
+    cityFilter.value,
+    companyFilter.value
+  );
+  page = 1;
+  updateUI();
+}
+
+/* Events */
+searchInput.oninput = applyAllFilters;
+cityFilter.onchange = applyAllFilters;
+companyFilter.onchange = applyAllFilters;
+
+document.getElementById("prevBtn").onclick = () => {
+  if (page > 1) page--, init();
+};
+
+document.getElementById("nextBtn").onclick = () => {
+  page++, init();
+};
+
+document.getElementById("retryBtn").onclick = init;
+document.getElementById("closeModal").onclick = closeModal;
+
+// allow clicking the overlay (outside modal content) to close the modal
+const userModal = document.getElementById("userModal");
+userModal.onclick = (e) => {
+  if (e.target === userModal) closeModal();
+};
+
+document.getElementById("themeToggle").onclick = () =>
+  document.body.classList.toggle("dark");
+
+init();

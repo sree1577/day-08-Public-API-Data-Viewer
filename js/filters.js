@@ -1,12 +1,24 @@
-function populateFilters(users) {
-  const cityFilter = document.getElementById("cityFilter");
-  const companyFilter = document.getElementById("companyFilter");
+export function applyFilters(users, search, city, nationality) {
+  const q = search.toLowerCase();
 
-  [...new Set(users.map(u => u.address.city))].forEach(city => {
-    cityFilter.innerHTML += `<option value="${city}">${city}</option>`;
-  });
+  return users.filter(user => {
+    const fullName = `${user.name.first} ${user.name.last}`.toLowerCase();
 
-  [...new Set(users.map(u => u.company.name))].forEach(company => {
-    companyFilter.innerHTML += `<option value="${company}">${company}</option>`;
+    const matchesSearch =
+      fullName.includes(q) ||
+      user.email.toLowerCase().includes(q);
+
+    const matchesCity = !city || user.location.city === city;
+    const matchesNation = !nationality || user.nat === nationality;
+
+    return matchesSearch && matchesCity && matchesNation;
   });
+}
+
+export function getUniqueCities(users) {
+  return [...new Set(users.map(u => u.location.city))];
+}
+
+export function getUniqueNations(users) {
+  return [...new Set(users.map(u => u.nat))];
 }
